@@ -33,7 +33,7 @@ ALIASES = {
     "hamburger sv": ["hamburg"], "hsv": ["hamburg"], "werder bremen": ["werder", "bremen"],
     "esbjerg": ["esbjerg"], "ab": ["akademisk", "gladsaxe"], "hull": ["hull"],
     "vejle": ["vejle"], "lyngby": ["lyngby"], "viborg": ["viborg"], "silkeborg": ["silkeborg"],
-    "aab": ["aalborg", "aab"], "inter": ["internazionale", "inter milan"], "psg": ["paris saint-germain", "paris sg"],
+    "aab": ["aalborg", "aab"], "inter": ["internazionale", "inter milan"], "psg": ["paris saint germain", "paris sg"],
     "wolves": ["wolverhampton"], "west ham": ["west ham"], "leeds": ["leeds"],
     # landshold (danske navne)
     "tyrkiet": ["turkey", "turkiye"], "belgien": ["belgium"], "italien": ["italy"], "frankrig": ["france"],
@@ -136,8 +136,20 @@ def to_res(ev):
 def main():
     with open(DATA_FILE, encoding="utf-8") as f:
         data = json.load(f)
-    week = next(w for w in data["weeks"] if w["id"] == data["current"])
-    todo = [m for m in week["matches"] if (m.get("res") or {}).get("s") != "FT"]
+    now0 = datetime.now(timezone.utc)
+    todo = []
+    for w in data["weeks"]:
+        for m in w["matches"]:
+            if m.get("manual") or (m.get("res") or {}).get("s") in ("FT", "PP"):
+                continue
+            if w["id"] != data["current"]:
+                # tidligere uger: kun kampe spillet inden for de seneste 4 dage
+                if not m.get("ko"):
+                    continue
+                ko = datetime.fromisoformat(m["ko"].replace("Z", "+00:00"))
+                if not (now0 - timedelta(days=4) <= ko <= now0 + timedelta(hours=1)):
+                    continue
+            todo.append(m)
     if not todo:
         print("Alle kampe er afsluttet. Intet at gøre."); return
 
