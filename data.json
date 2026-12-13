@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-13T01:40:40Z",
+ "updated": "2026-12-13T07:20:00Z",
  "players": [
   "DJ",
   "MCH",
@@ -2410,7 +2410,10 @@
       "X"
      ],
      "res": {
-      "s": "NS"
+      "s": "FT",
+      "h": 0,
+      "a": 0,
+      "txt": "Point"
      },
      "manual": true
     }
